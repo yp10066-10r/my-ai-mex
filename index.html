@@ -67,6 +67,7 @@ label,small.n{font-size:12px;opacity:.75}.row{display:flex;align-items:center;ga
   <div class="s"><div class="gg" id="gM"><b id="sMem">--</b></div><small>APP MEM</small></div>
 </div>
 <div id="settings">
+  <div class="row" style="justify-content:space-between"><b>Settings v4</b><button id="saveBtn2">Save</button></div>
   <label>Provider</label>
   <select id="provider"><option value="openrouter">OpenRouter (free models)</option><option value="anthropic">Anthropic (Claude API)</option></select>
   <label>API key</label><input id="key" type="password" placeholder="Paste your own API key" autocomplete="off">
@@ -196,7 +197,8 @@ $("form").onsubmit=e=>{e.preventDefault();const v=$("input").value;$("input").va
 $("vlang").onchange=buildVP;
 $("provider").onchange=()=>{$("model").value=DEF[$("provider").value]};
 $("setBtn").onclick=()=>$("settings").classList.toggle("open");
-$("saveBtn").onclick=()=>{sv("provider",$("provider").value);sv("key",$("key").value.trim());sv("model",$("model").value.trim());sv("vlang",$("vlang").value);sv("speak",$("speak").checked?"1":"0");$("settings").classList.remove("open")};
+const saveAll=()=>{sv("provider",$("provider").value);sv("key",$("key").value.trim());sv("model",$("model").value.trim());sv("vlang",$("vlang").value);sv("speak",$("speak").checked?"1":"0");$("settings").classList.remove("open")};
+$("saveBtn").onclick=saveAll;$("saveBtn2").onclick=saveAll;$("key").oninput=()=>sv("key",$("key").value.trim());
 $("clearBtn").onclick=()=>{stopSpeak();hist=[];sv("h_"+skin,"[]");$("chat").innerHTML="";setSt("idle")};
 (function init(){$("provider").value=ld("provider","openrouter");$("key").value=ld("key","");$("model").value=ld("model",DEF[$("provider").value]);
  $("vlang").value=ld("vlang","gu-IN");$("speak").checked=ld("speak","1")==="1";
