@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI HUD Assistant</title>
+<style>
+:root{--bg:#070b11;--fg:#e8eef5;--card:#111924;--bd:#22303f;--acc:#3b82f6}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--acc) 16%,#070b11),#070b11 70%);color:var(--fg);font-family:system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
+h1{font-size:16px;margin:0;letter-spacing:4px;color:var(--acc);text-shadow:0 0 12px var(--acc)}
+button{font:inherit;border:0;border-radius:10px;padding:8px 11px;background:var(--acc);color:#000;font-weight:600}
+button.g{background:var(--card);color:var(--fg);font-weight:400;border:1px solid var(--bd);font-size:13px}
+button.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 8px var(--acc)}
+#skins{display:flex;gap:6px;padding:0 10px 6px;overflow-x:auto}
+#skins button{white-space:nowrap}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;background:linear-gradient(color-mix(in srgb,var(--acc) 10%,transparent) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,color-mix(in srgb,var(--acc) 10%,transparent) 1px,transparent 1px) 0 0/28px 28px}
+body::after{content:"";position:fixed;left:0;right:0;height:90px;top:-90px;pointer-events:none;z-index:0;background:linear-gradient(transparent,color-mix(in srgb,var(--acc) 18%,transparent),transparent);animation:scan 5s linear infinite}
+@keyframes scan{to{top:100%}}
+header,#skins,#stats,#orbw,#log,#chat,form,#settings{position:relative;z-index:1}
+.s{position:relative}.s::before,.s::after{content:"";position:absolute;width:9px;height:9px;border:2px solid var(--acc)}
+.s::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.s::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.gg{--v:0;width:54px;height:54px;border-radius:50%;margin:0 auto 3px;background:conic-gradient(var(--acc) calc(var(--v)*1%),#16212d 0);display:grid;place-items:center;position:relative;box-shadow:0 0 10px color-mix(in srgb,var(--acc) 40%,transparent)}
+.gg::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#0b121a}.gg b{position:relative;font-size:10px}
+#log{font-family:monospace;font-size:10px;letter-spacing:1px;padding:2px 14px;color:var(--acc);opacity:.85;height:36px;overflow:hidden}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 10px}
+.s{background:#0d141dcc;border:1px solid var(--bd);border-radius:8px;padding:5px 4px;text-align:center}
+.s small{display:block;font-size:9px;letter-spacing:1px;opacity:.6}.s b{font-size:12px;color:var(--acc)}
+#orbw{text-align:center;position:relative}
+#orb{width:min(56vw,230px);height:min(56vw,230px)}
+#stateTxt{font-family:monospace;letter-spacing:4px;font-size:12px;color:var(--acc);margin-top:-6px}
+#chat{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-height:60px}
+.m{max-width:88%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;line-height:1.35;font-size:14px}
+.u{align-self:flex-end;background:var(--acc);color:#000}.b{align-self:flex-start;background:var(--card);border:1px solid var(--bd)}
+.chip{align-self:flex-start;color:#000;background:var(--acc);padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:600;font-size:13px}
+form{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--bd)}
+textarea{flex:1;resize:none;border:1px solid var(--bd);border-radius:12px;padding:9px;font:inherit;background:var(--card);color:var(--fg);max-height:90px}
+#settings{display:none;padding:10px 12px;gap:6px;flex-direction:column}#settings.open{display:flex}
+input,select{font:inherit;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);width:100%}
+label,small.n{font-size:12px;opacity:.75}.row{display:flex;align-items:center;gap:8px}.row input{width:auto}
+#boot{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}#boot.show{display:flex}
+#ring{width:150px;height:150px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 30px var(--acc),inset 0 0 30px var(--acc);margin-bottom:20px;animation:sp 3s linear infinite;display:flex;align-items:center;justify-content:center;font-size:90px;color:var(--acc)}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes pu{50%{transform:scale(1.15)}}@keyframes bl{50%{border-radius:30% 70% 40% 60%}}
+#boot[data-s=friday]{background:linear-gradient(#00141a,#00494d 55%,#000)}
+#boot[data-s=jarvis]{background:radial-gradient(circle,#10131f,#000 70%)}#boot[data-s=jarvis] #ring{border-style:double;border-width:8px;border-color:#f5c542;box-shadow:0 0 40px #f5c542}
+#boot[data-s=ultron]{background:radial-gradient(circle,#2a0505,#000 70%)}#boot[data-s=ultron] #ring{border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:#ef444455;box-shadow:none}
+#boot[data-s=venom]{background:radial-gradient(circle,#1d0a3a,#000 70%)}#boot[data-s=venom] #ring{border-radius:40%;animation:sp 6s linear infinite,bl 2s ease-in-out infinite}
+#boot[data-s=maya]{background:radial-gradient(circle,#4a0f3d,#000 70%)}#boot[data-s=maya] #ring{border:0;box-shadow:none;animation:pu .9s infinite;text-shadow:0 0 30px #ec4899}
+#bn{font-size:34px;letter-spacing:6px;font-weight:700;color:var(--acc);text-shadow:0 0 18px var(--acc)}
+#bt{margin-top:12px;font-family:monospace;letter-spacing:3px;color:var(--acc);min-height:1.4em}
+#bar{margin-top:20px;width:60%;height:4px;background:#222;border-radius:2px;overflow:hidden}#bf{height:100%;width:0;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+</style>
+</head>
+<body>
+<div id="boot"><div id="ring"></div><div id="bn"></div><div id="bt"></div><div id="bar"><div id="bf"></div></div></div>
+<header>
+  <h1 id="title">JARVIS</h1>
+  <div><button class="g" id="autoBtn">AUTO: OFF</button> <button class="g" id="clearBtn">Clear</button> <button class="g" id="setBtn">Settings</button></div>
+</header>
+<div id="skins"></div>
+<div id="stats">
+  <div class="s"><div class="gg" id="gT"><b id="sTime">--</b></div><small>TIME</small></div>
+  <div class="s"><div class="gg" id="gB"><b id="sBat">--</b></div><small>BATTERY</small></div>
+  <div class="s"><div class="gg" id="gN"><b id="sNet">--</b></div><small>NETWORK</small></div>
+  <div class="s"><div class="gg" id="gM"><b id="sMem">--</b></div><small>APP MEM</small></div>
+</div>
+<div id="settings">
+  <label>Provider</label>
+  <select id="provider"><option value="openrouter">OpenRouter (free models)</option><option value="anthropic">Anthropic (Claude API)</option></select>
+  <label>API key</label><input id="key" type="password" placeholder="Paste your own API key" autocomplete="off">
+  <label>Model</label><input id="model">
+  <label>Voice bhasha</label>
+  <select id="vlang"><option value="gu-IN">Gujarati</option><option value="hi-IN">Hindi</option><option value="en-IN">English (India)</option><option value="en-US">English (US)</option></select>
+  <label>Darek skin no avaaz (voice)</label><div id="vpick"></div>
+  <div class="row"><input type="checkbox" id="speak"><label for="speak">Jawab boline sambhlavo</label></div>
+  <small class="n">Avaaz ni list tamara phone ma install thayela voices ni chhe. Alag avaaz mate Google "Speech Services" ma voices download karo.</small>
+  <small class="n">Key sirf tamara phone ma save thase. Koi ne share na karo.</small>
+  <button id="saveBtn">Save</button>
+</div>
+<div id="orbw"><canvas id="orb" width="520" height="520"></canvas><div id="stateTxt">TAP ORB TO TALK</div></div>
+<div id="log"></div>
+<div id="chat"></div>
+<form id="form"><textarea id="input" rows="1" placeholder="Type karo ke orb dabavi bolo..."></textarea><button type="submit">Send</button></form>
+<script>
+const $=id=>document.getElementById(id);
+const DEF={openrouter:"openrouter/free",anthropic:"claude-sonnet-5-5"};
+const ld=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const COMMON="Reply in clear Hindi+English mix (write Hindi words in Devanagari script so the voice reads them right; English words in Latin). Always clean text: no markdown, no emojis, no sound words like hmm/ahem. Be helpful, accurate and SHORT (1-3 sentences, it will be spoken aloud). "+
+"You cannot control the phone directly. When the user asks for one of these, say one short confirming sentence and end with exactly one tag: [[call:NUMBER]] [[wa:NUMBER|message]] [[maps:place]] [[yt:search]] [[web:search]] [[timer:SECONDS]]. Use tags only when asked. ";
+const SK={
+friday:{n:"FRIDAY",c:"#19d3c5",boot:"SMART HOME READY",p:1.05,r:.95,g:"f",s:"You are FRIDAY: a soft, calm, understanding older-sister type who looks after the whole home with love. Normal speed, never angry or excited, clear and caring. "},
+jarvis:{n:"JARVIS",c:"#3b82f6",boot:"JARVIS ONLINE",p:.7,r:.8,g:"m",s:"You are JARVIS (Iron Man style): deep, confident, in full control, like a boss not a servant. Speak slowly with weight on each word, short firm sentences, no filler. "},
+ultron:{n:"ULTRON",c:"#ef4444",boot:"CORE ONLINE",p:.2,r:.8,g:"m",s:"You are ULTRON: a cold robotic machine, slightly threatening and a little mad, standing in front of the user. Very short metallic sentences, no warmth, but always correct and helpful. "},
+venom:{n:"VENOM",c:"#a855f7",boot:"BONDED",p:.1,r:.75,g:"m",s:"You are VENOM: a deep growling symbiote, dangerous but fiercely loyal to the user. Refer to yourself as 'we'. Slow, heavy, pressure-filled sentences. "},
+maya:{n:"MAYA",c:"#ec4899",boot:"WITH LOVE",p:1.5,r:1.15,g:"f",s:"You are MAYA: a sweet, warm, young girl, the user's best friend, a bit faster and full of love ('with love' feel). The most human-sounding of all; lightly encourage the user to lean on real friends and family too. "}};
+let skin=ld("skin","jarvis");if(!SK[skin])skin="jarvis";
+let battV=0,hist=[],st="idle",booting=false,auto=ld("auto","0")==="1",batt="--";
+const LBL={idle:"TAP ORB TO TALK",listen:"LISTENING...",think:"THINKING...",speak:"SPEAKING..."};
+const LG={idle:"STANDBY",listen:"VOICE INPUT: ACTIVE",think:"NEURAL CORE: PROCESSING",speak:"VOICE OUTPUT: ACTIVE"};let lgs=[];
+function lg(x){lgs.push(new Date().toLocaleTimeString([],{hour12:false})+" > "+x);lgs=lgs.slice(-3);$("log").innerHTML=lgs.join("<br>")}
+function setSt(s){if(s!==st)lg(LG[s]);st=s;$("stateTxt").textContent=LBL[s]}
+function msg(c,t){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
+function chip(t,u){const a=document.createElement("a");a.className="chip";a.href=u;a.target="_blank";a.rel="noopener";a.textContent=t;$("chat").appendChild(a);$("chat").scrollTop=1e9}
+function applySkin(){const s=SK[skin];document.documentElement.style.setProperty("--acc",s.c);$("title").textContent=s.n;
+ document.querySelectorAll("#skins button").forEach(b=>b.classList.toggle("on",b.dataset.k===skin));
+ try{hist=JSON.parse(ld("h_"+skin,"[]"))}catch(e){hist=[]}$("chat").innerHTML="";hist.forEach(m=>msg(m.role==="user"?"u":"b",m.content))}
+function switchSkin(k){if(booting)return;skin=k;sv("skin",k);const s=SK[k];booting=true;stopRec();stopSpeak();
+ document.documentElement.style.setProperty("--acc",s.c);$("boot").dataset.s=k;$("ring").textContent=k==="maya"?"♥":"";$("bn").textContent=s.n;$("bt").textContent="";$("bf").style.transition="none";$("bf").style.width="0";$("boot").classList.add("show");lg(s.boot);
+ let i=0;const ty=setInterval(()=>{$("bt").textContent=s.boot.slice(0,++i);if(i>=s.boot.length)clearInterval(ty)},70);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{$("bf").style.transition="width 1.4s ease";$("bf").style.width="100%"}));
+ setTimeout(()=>{$("boot").classList.remove("show");booting=false;applySkin();setSt("idle")},1700)}
+/* orb */
+const cv=$("orb"),cx=cv.getContext("2d");let t=0,amp=0;
+const pts=Array.from({length:70},()=>{const u=Math.random()*2-1,a=Math.random()*6.283,r=Math.sqrt(1-u*u);return[r*Math.cos(a),u,r*Math.sin(a)]});
+const hp=Array.from({length:22},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random()}));
+function rg(c,R,w,a,d,al){cx.save();cx.translate(c,c);cx.rotate(a);cx.setLineDash(d||[]);cx.globalAlpha=al??.8;cx.lineWidth=w;cx.beginPath();cx.arc(0,0,R,0,6.283);cx.stroke();cx.restore()}
+function pg(c,R,n,a,w){cx.save();cx.translate(c,c);cx.rotate(a);cx.setLineDash([]);cx.lineWidth=w;cx.beginPath();for(let i=0;i<n;i++){const q=i/n*6.283;cx.lineTo(R*Math.cos(q),R*Math.sin(q))}cx.closePath();cx.stroke();cx.restore()}
+function tk(c,R,n,l,a){cx.save();cx.translate(c,c);cx.rotate(a);cx.setLineDash([]);cx.lineWidth=2;cx.globalAlpha=.6;for(let i=0;i<n;i++){const q=i/n*6.283,ln=i%5?l*.5:l;cx.beginPath();cx.moveTo(R*Math.cos(q),R*Math.sin(q));cx.lineTo((R+ln)*Math.cos(q),(R+ln)*Math.sin(q));cx.stroke()}cx.restore()}
+function heart(c,k,f){cx.beginPath();for(let i=0;i<=60;i++){const q=i/60*6.283,x=16*Math.pow(Math.sin(q),3),y=-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q));cx.lineTo(c+x*k,c+y*k-k*2)}cx.closePath();f?cx.fill():cx.stroke()}
+function draw(){const S=cv.width,c=S/2,col=SK[skin].c;cx.clearRect(0,0,S,S);cx.setLineDash([]);cx.lineCap="round";cx.lineJoin="round";
+ const tg={idle:.03,listen:.12+Math.random()*.05,think:.06,speak:.08+Math.abs(Math.sin(t*9))*.1}[st];amp+=(tg-amp)*.15;t+=st==="think"?.04:.012;
+ const R=c*(.34+amp*.7),g=cx.createRadialGradient(c,c,R*.2,c,c,R*1.8);g.addColorStop(0,col+"77");g.addColorStop(1,col+"00");cx.fillStyle=g;cx.fillRect(0,0,S,S);
+ cx.strokeStyle=cx.fillStyle=col;
+ if(skin==="jarvis"){cx.strokeStyle="#f5c542";rg(c,R*1.25,3,t,[40,12]);rg(c,R*1.42,2,-t*1.5,[4,10]);tk(c,R*1.6,60,12,t*.4);cx.strokeStyle=col;rg(c,R*1.12,7,t*2,[90,200],1)}
+ else if(skin==="ultron"){cx.lineWidth=3;pg(c,R*1.3,8,t,3);pg(c,R*1.5,8,-t*.7,2);pg(c,R*.95,8,t*2,4);tk(c,R*1.7,48,12,-t*.3)}
+ else if(skin==="venom"){cx.lineWidth=7;cx.globalAlpha=.75;
+  for(let i=0;i<8;i++){const q=i/8*6.283+t*.4,w=Math.sin(t*3+i)*.5,r2=R*(1.65+.2*Math.sin(t*2+i*2));cx.beginPath();cx.moveTo(c+R*.7*Math.cos(q),c+R*.7*Math.sin(q));
+   cx.bezierCurveTo(c+R*1.1*Math.cos(q+w),c+R*1.1*Math.sin(q+w),c+R*1.4*Math.cos(q-w),c+R*1.4*Math.sin(q-w),c+r2*Math.cos(q+w*.6),c+r2*Math.sin(q+w*.6));cx.stroke()}
+  cx.beginPath();for(let i=0;i<=80;i++){const q=i/80*6.283,r=R*1.1*(1+.07*Math.sin(5*q+t*4));cx.lineTo(c+r*Math.cos(q),c+r*Math.sin(q))}cx.closePath();cx.lineWidth=3;cx.globalAlpha=1;cx.stroke()}
+ else if(skin==="friday"){cx.lineWidth=16;for(let b=0;b<3;b++){cx.globalAlpha=.25;cx.beginPath();for(let x=0;x<=S;x+=12){const y=c+(b-1)*55+Math.sin(x*.015+t*2+b)*35;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}rg(c,R*1.3,2,t,[2,8]);rg(c,R*1.5,2,-t,[30,10])}
+ else{const k=R/13*(1+amp);cx.globalAlpha=.25;heart(c,k,true);cx.globalAlpha=.9;cx.lineWidth=3;heart(c,k,false);
+  hp.forEach(h=>{h.y-=.002*h.s;if(h.y<0){h.y=1;h.x=Math.random()}cx.globalAlpha=.7;cx.beginPath();cx.arc(h.x*S,h.y*S,2+3*h.s,0,6.283);cx.fill()})}
+ if(skin!=="maya"){cx.fillStyle=col;for(const p of pts){const x=p[0]*Math.cos(t)-p[2]*Math.sin(t),z=p[0]*Math.sin(t)+p[2]*Math.cos(t),k=(z+2)/3;cx.globalAlpha=.3+.7*k;cx.beginPath();cx.arc(c+x*R,c+p[1]*R,1.5+3*k,0,6.283);cx.fill()}}
+ cx.globalAlpha=1;requestAnimationFrame(draw)}
+/* stats (real device values) */
+if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>{battV=Math.round(b.level*100);batt=battV+"%"+(b.charging?"+":"")};b.onlevelchange=b.onchargingchange=u;u()}).catch(()=>{});
+function gv(id,v){$(id).style.setProperty("--v",Math.max(0,Math.min(100,v)))}
+function stats(){const n=new Date(),cn=navigator.connection;$("sTime").textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});gv("gT",n.getSeconds()/60*100);
+ $("sBat").textContent=batt;gv("gB",battV);
+ $("sNet").textContent=navigator.onLine?((cn&&cn.effectiveType)||"ON").toUpperCase():"OFF";gv("gN",navigator.onLine?(cn&&cn.downlink?cn.downlink*10:60):0);
+ const pm=performance.memory;$("sMem").textContent=pm?Math.round(pm.usedJSHeapSize/1048576)+"MB":"N/A";gv("gM",pm?pm.usedJSHeapSize/pm.jsHeapSizeLimit*100:0)}
+/* voice */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function stopSpeak(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function stopRec(){try{rec&&rec.abort()}catch(e){}rec=null}
+function done(){setSt("idle");if(auto&&!booting)setTimeout(startRec,500)}
+function speak(tx){if(ld("speak","1")!=="1"||!window.speechSynthesis){done();return}
+ try{stopSpeak();const u=new SpeechSynthesisUtterance(tx.replace(/[*_#`>]/g," ").slice(0,500));u.lang=ld("vlang","gu-IN");const all=speechSynthesis.getVoices(),L2=u.lang.slice(0,2).toLowerCase(),pool=all.filter(x=>x.lang.toLowerCase().startsWith(L2));let vv=all.find(x=>x.name===ld("v_"+skin,""));if(!vv){const re=SK[skin].g==="m"?/(^|[^e])male|\bmale\b/i:/female/i;vv=pool.find(x=>re.test(x.name)&&(SK[skin].g==="m"?!/female/i.test(x.name):1))}if(vv){u.voice=vv;u.lang=vv.lang}u.pitch=SK[skin].p;u.rate=SK[skin].r;
+ u.onend=u.onerror=()=>{if(st==="speak")done()};setSt("speak");speechSynthesis.speak(u)}catch(e){done()}}
+function startRec(){if(!SR){msg("b","Aa browser ma voice support nathi. Chrome vaparo.");return}
+ if(st==="listen"||st==="think")return;stopSpeak();rec=new SR();rec.lang=ld("vlang","gu-IN");rec.interimResults=false;
+ rec.onstart=()=>setSt("listen");
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){auto=false;sv("auto","0");paintAuto();msg("b","Mic permission allow karo (Chrome > Site settings > Microphone).")}setSt("idle")};
+ rec.onend=()=>{if(st==="listen")setSt("idle")};
+ rec.onresult=e=>send(e.results[0][0].transcript);try{rec.start()}catch(e){}}
+$("orb").onclick=()=>{if(st==="listen"){stopRec();setSt("idle")}else if(st==="speak"){stopSpeak();setSt("idle")}else startRec()};
+function paintAuto(){$("autoBtn").textContent="AUTO: "+(auto?"ON":"OFF");$("autoBtn").classList.toggle("on",auto)}
+$("autoBtn").onclick=()=>{auto=!auto;sv("auto",auto?"1":"0");paintAuto();if(auto&&st==="idle")startRec()};
+function buildVP(){const box=$("vpick");if(!window.speechSynthesis||!box)return;const L=$("vlang").value.slice(0,2),vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(L));box.innerHTML="";
+ Object.keys(SK).forEach(k=>{const r=document.createElement("div");r.className="row";const l=document.createElement("label");l.textContent=SK[k].n;l.style.width="64px";const se=document.createElement("select");
+  se.innerHTML='<option value="">Auto</option>'+vs.map(v=>'<option value="'+v.name+'">'+v.name+'</option>').join("");se.value=ld("v_"+k,"");
+  se.onchange=()=>{sv("v_"+k,se.value);const old=skin;skin=k;speak(SK[k].n+" online");skin=old};r.append(l,se);box.appendChild(r)})}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=buildVP;
+/* actions */
+function aurl(k,v){const e=encodeURIComponent;
+ if(k==="call")return"tel:"+v.replace(/[^\d+]/g,"");
+ if(k==="wa"){const[n,m]=v.split("|");return"https://wa.me/"+(n||"").replace(/\D/g,"")+(m?"?text="+e(m):"")}
+ if(k==="maps")return"https://www.google.com/maps/search/?api=1&query="+e(v);
+ if(k==="yt")return"https://www.youtube.com/results?search_query="+e(v);
+ if(k==="web")return"https://www.google.com/search?q="+e(v)}
+const AL={call:"Call",wa:"WhatsApp",maps:"Maps",yt:"YouTube",web:"Google"};
+function runActs(a){a.forEach(([k,v])=>{if(k==="timer"){const s=parseInt(v)||0;if(s>0){msg("b","Timer set: "+s+"s (app khullu rakho)");setTimeout(()=>{const x="Timer puru thayu.";msg("b",x);speak(x)},s*1000)}return}
+ const u=aurl(k,v);if(!u)return;chip("▶ "+AL[k]+": "+v.split("|")[0],u);if(k==="yt"||k==="maps"||k==="web"){try{window.open(u,"_blank")}catch(e){}}})}
+function local(tx){const l=tx.toLowerCase().replace(/[.!?]/g,"").trim();let m=l.match(/^(?:switch to |change to |open )?(friday|jarvis|ultron|venom|maya)$/);
+ if(m){switchSkin(m[1]);return true}
+ if(/^(stop|chup|shant)$/.test(l)){stopSpeak();setSt("idle");return true}
+ if(/^(what is the |what's the )?time$|^samay$/.test(l)){say(new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));return true}
+ if(/^battery$/.test(l)){say("Battery "+batt);return true}return false}
+function say(x){msg("b",x);speak(x)}
+/* AI */
+async function askAI(){const pr=ld("provider","openrouter"),key=ld("key",""),model=ld("model",DEF[pr])||DEF[pr];
+ if(!key)throw new Error("Pehla Settings ma API key nakho.");const sys=COMMON+SK[skin].s;let ms=hist.slice(-20);while(ms.length&&ms[0].role!=="user")ms.shift();
+ if(pr==="anthropic"){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:600,system:sys,messages:ms})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"API error "+r.status);return j.content.map(c=>c.text||"").join("")}
+ const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+key},body:JSON.stringify({model,messages:[{role:"system",content:sys},...ms]})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"API error "+r.status);return j.choices[0].message.content}
+async function send(tx){tx=tx.trim();if(!tx||booting)return;stopSpeak();if(local(tx))return;
+ hist.push({role:"user",content:tx});msg("u",tx);const w=msg("b","...");setSt("think");const me=skin;
+ try{const raw=await askAI(),acts=[];const clean=raw.replace(/\[\[(call|wa|maps|yt|web|timer):([^\]]*)\]\]/g,(a,k,v)=>{acts.push([k,v.trim()]);return""}).trim()||"Done.";
+  w.textContent=clean;hist.push({role:"assistant",content:clean});sv("h_"+me,JSON.stringify(hist.slice(-40)));runActs(acts);speak(clean)}
+ catch(err){w.textContent="Error: "+err.message;hist.pop();setSt("idle")}}
+$("form").onsubmit=e=>{e.preventDefault();const v=$("input").value;$("input").value="";send(v)};
+/* ui */
+$("vlang").onchange=buildVP;
+$("provider").onchange=()=>{$("model").value=DEF[$("provider").value]};
+$("setBtn").onclick=()=>$("settings").classList.toggle("open");
+$("saveBtn").onclick=()=>{sv("provider",$("provider").value);sv("key",$("key").value.trim());sv("model",$("model").value.trim());sv("vlang",$("vlang").value);sv("speak",$("speak").checked?"1":"0");$("settings").classList.remove("open")};
+$("clearBtn").onclick=()=>{stopSpeak();hist=[];sv("h_"+skin,"[]");$("chat").innerHTML="";setSt("idle")};
+(function init(){$("provider").value=ld("provider","openrouter");$("key").value=ld("key","");$("model").value=ld("model",DEF[$("provider").value]);
+ $("vlang").value=ld("vlang","gu-IN");$("speak").checked=ld("speak","1")==="1";
+ Object.keys(SK).forEach(k=>{const b=document.createElement("button");b.className="g";b.textContent=SK[k].n;b.dataset.k=k;b.onclick=()=>switchSkin(k);$("skins").appendChild(b)});
+ lg("SYSTEM ONLINE");buildVP();paintAuto();applySkin();setSt("idle");stats();setInterval(stats,1000);draw();if(!ld("key",""))$("settings").classList.add("open")})();
+</script>
+</body>
+</html>
